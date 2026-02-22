@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Наше приключение 💖</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+        :root {
+            --primary-pink: #ff85a2;
+            --bg-pink: #fff0f3;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-dark: #5c3a41;
+            --accent: #ff4d79;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px 10px 60px 10px;
+            font-family: 'Nunito', sans-serif;
+            background-color: #ffe6ea;
+            background-image: linear-gradient(180deg, #ffe6ea 0%, #ffd1dc 100%);
+            background-attachment: fixed;
+            color: var(--text-dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- Идеальный фон с лилиями --- */
+        .floral-bg {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 0; /* Строго под контентом, но над фоном */
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .lily {
+            position: absolute;
+            font-size: 75px;
+            opacity: 0.18;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.8));
+            animation: float 6s ease-in-out infinite alternate;
+        }
+        .l1 { top: 8%; left: -5%; transform: rotate(-20deg); }
+        .l2 { top: 28%; right: -10%; transform: rotate(30deg); font-size: 90px; animation-delay: 1s;}
+        .l3 { top: 58%; left: -5%; transform: rotate(-10deg); animation-delay: 2s;}
+        .l4 { bottom: 8%; right: -5%; transform: rotate(15deg); font-size: 80px; animation-delay: 3s;}
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(15px) rotate(5deg); }
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--accent);
+            margin-bottom: 30px;
+            font-size: 24px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 5px rgba(255, 77, 121, 0.3);
+            position: relative;
+            z-index: 5;
+        }
+
+        .path-container {
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .stage-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center; /* Центрирует, чтобы кубики и фоновые задания были на одном уровне */
+            width: 100%;
+            gap: 10px;
+            position: relative;
+            z-index: 5; /* Строго поверх пунктиров */
+        }
+
+        /* --- Основной Кубик --- */
+        .stage-cube {
+            width: 62%;
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 2px solid var(--primary-pink);
+            box-shadow: 0 8px 15px rgba(255, 77, 121, 0.2);
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .stage-header {
+            padding: 14px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 900;
+            font-size: 15px;
+            color: var(--accent);
+        }
+        
+        .stage-header::after {
+             content: '▼';
+             font-size: 12px;
+             transition: transform 0.3s;
+        }
+
+        .stage-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+            padding: 0 10px;
+        }
+
+        .stage-cube.open .stage-header::after {
+            transform: rotate(180deg);
+        }
+        .stage-cube.open .stage-details {
+            max-height: 600px; 
+            padding-bottom: 12px;
+            border-top: 1px dashed var(--primary-pink);
+        }
+
+        .task-list {
+            list-style: none;
+            padding: 8px 0 0 0;
+            margin: 0;
+        }
+
+        .task-item {
+            margin-bottom: 12px;
+            font-size: 13px;
+            line-height: 1.3;
+        }
+
+        .hidden-task {
+            display: none !important;
+        }
+
+        .visible-task {
+            display: flex;
+            animation: fadeInTask 0.5s ease forwards;
+        }
+
+        @keyframes fadeInTask {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        label {
+            display: flex;
+            align-items: flex-start;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        input[type="checkbox"] {
+            margin-right: 8px;
+            margin-top: 2px;
+            flex-shrink: 0;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+        }
+
+        .prize-tag {
+            background: var(--bg-pink);
+            color: var(--accent);
+            text-align: center;
+            padding: 6px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 12px;
+            margin-top: 10px;
+            box-shadow: inset 0 0 5px rgba(255, 133, 162, 0.2);
+        }
+
+        /* --- Боковое задание --- */
+        .side-quest {
+            width: 34%;
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px dashed var(--accent);
+            padding: 10px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            text-align: center;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.08);
+            line-height: 1.3;
+            position: relative;
+        }
+
+        .side-title {
+            display: block;
+            font-weight: 900;
+            color: var(--accent);
+            margin-bottom: 6px;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+        
+        .side-label {
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        /* --- Векторные волны (Пунктиры) --- */
+        .connector {
+            width: 100%;
+            height: 60px; 
+            /* Отрицательные марджины заставляют линию залезать ПОД кубики */
+            margin-top: -25px; 
+            margin-bottom: -25px;
+            position: relative;
+            z-index: 1; /* Линия под кубиками */
+        }
+        
+        .connector svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        path {
+            stroke: #ff6b8b;
+            stroke-width: 4px;
+            stroke-dasharray: 8 8;
+            stroke-linecap: round;
+            fill: none;
+            filter: drop-shadow(0 2px 2px rgba(255, 77, 121, 0.2)); /* Тень для пунктира */
+        }
+
+        /* --- Финальный приз --- */
+        .final-wrapper {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            margin-top: 10px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .final-prize-box {
+            width: 85%;
+            text-align: center;
+            background: linear-gradient(135deg, var(--accent), var(--primary-pink));
+            color: white;
+            padding: 20px 15px;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(255, 77, 121, 0.5);
+            font-size: 16px;
+            font-weight: bold;
+            border: 3px solid #fff;
+        }
+
+        .prize-content {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .hidden-text {
+            font-size: 24px;
+            letter-spacing: 5px;
+            opacity: 0.8;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        .revealed-text {
+            font-size: 16px;
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="floral-bg">
+        <div class="lily l1">⚜️</div>
+        <div class="lily l2">🌸</div>
+        <div class="lily l3">⚜️</div>
+        <div class="lily l4">🌸</div>
+    </div>
+
+    <h1>💖 Карта Нашего Дня </h1>
+
+    <div class="path-container">
+
+        <div class="stage-row">
+            <div class="side-quest" style="transform: rotate(-3deg);">
+                <span class="side-title">📍 Фоновое</span>
+                <label class="side-label"><input type="checkbox" class="side-cb"> Обнять меня <br>(Откат 20 мин)</label>
+            </div>
+            <div class="stage-cube open" onclick="toggleStage(this)">
+                <div class="stage-header">1. Первые шаги</div>
+                <div class="stage-details">
+                    <ul class="task-list">
+                        <li class="task-item visible-task"><label><input type="checkbox" class="main-task-cb"> Посчитать красные машины за 30 минут</label></li>
+                        <li class="task-item hidden-task"><label><input type="checkbox" class="main-task-cb"> Рассказать смешные истории</label></li>
+                        <li class="task-item hidden-task"><label><input type="checkbox" class="main-task-cb"> Найти цифры на улице от 1 до 30</label></li>
+                    </ul>
+                    <div class="prize-tag">🎁 Награда: Baby Fox</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="connector">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path d="M 69,0 C 69,50 31,50 31,100" />
+            </svg>
+        </div>
+
+        <div class="stage-row">
+            <div class="stage-cube" onclick="toggleStage(this)" style="border-color: var(--accent);">
+                <div class="stage-header">2. Уютный азарт</div>
+                <div class="stage-details">
+                    <ul class="task-list">
+                        <li class="task-item visible-task"><label><input type="checkbox" class="main-task-cb"> Караоке-рулетка: спеть любимую песню</label></li>
+                        <li class="task-item hidden-task"><label><input type="checkbox" class="main-task-cb"> Триумф: обыграть меня в быструю настолку</label></li>
+                        <li class="task-item hidden-task"><label><input type="checkbox" class="main-task-cb"> Штраф: придумать смешное наказание проигравшему</label></li>
+                    </ul>
+                    <div class="prize-tag">🎁 Награда: Baby Fox</div>
+                </div>
+            </div>
+            <div class="side-quest" style="transform: rotate(3deg);">
+                <span class="side-title">📸 Папарацци</span>
+                 <label class="side-label"><input type="checkbox" class="side-cb"> Забавные фотки друг друга (Откат 30 мин)</label>
+            </div>
+        </div>
+
+        <div class="connector">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path d="M 31,0 C 31,50 69,50 69,100" />
+            </svg>
+        </div>
+
+        <div class="stage-row">
+            <div class="side-quest" style="transform: rotate(-2deg);">
+                <span class="side-title">👀 Гляделки</span>
+                 <label class="side-label"><input type="checkbox" class="side-cb"> Смотреть в глаза 1 мин без смеха (Откат 15 мин)</label>
+            </div>
+            <div class="stage-cube" onclick="toggleStage(this)">
+                <div class="stage-header">3. Аромат откровений</div>
+                <div class="stage-details">
+                    <ul class="task-list">
+                        <li class="task-item visible-task"><label><input type="checkbox" class="main-task-cb"> Интуиция: угадать заказ друг друга</label></li>
+                        <li class="task-item hidden-task"><label><input type="checkbox" class="main-task-cb"> Пикассо: нарисовать мой портрет на салфетке</label></li>
+                        <li class="task-item hidden-task"><label><input type="checkbox" class="main-task-cb"> Вечер откровений: нелепая история из детства</label></li>
+                    </ul>
+                    <div class="prize-tag">🎁 Награда: Baby Fox</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="connector">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path d="M 69,0 C 69,50 31,50 31,100" />
+            </svg>
+        </div>
+
+        <div class="stage-row">
+            <div class="stage-cube" onclick="toggleStage(this)" style="border-color: var(--accent);">
+                <div class="stage-header">4. Тропа открытий</div>
+                <div class="stage-details">
+                    <ul class="task-list">
+                        <li class="task-item visible-task"><label><input type="checkbox" class="main-task-cb"> Охота: найти красивый лист/камень и презентовать</label></li>
+                        <li class="task-item hidden-task"><label><input type="checkbox" class="main-task-cb"> Живой мем: спародировать статую или мем на фото</label></li>
+                        <li class="task-item hidden-task"><label><input type="checkbox" class="main-task-cb"> След в след: дойти до дерева, наступая в мои следы</label></li>
+                    </ul>
+                    <div class="prize-tag">🎁 Награда: Baby Fox</div>
+                </div>
+            </div>
+            <div class="side-quest" style="transform: rotate(2deg);">
+                <span class="side-title">🐕 Осторожно!</span>
+                 <label class="side-label"><input type="checkbox" class="side-cb"> Меняться местами, если навстречу собака</label>
+            </div>
+        </div>
+
+        <div class="connector">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path d="M 31,0 C 31,50 69,50 69,100" />
+            </svg>
+        </div>
+
+        <div class="stage-row">
+            <div class="side-quest" style="transform: rotate(-3deg);">
+                <span class="side-title">👣 Синхрон</span>
+                 <label class="side-label"><input type="checkbox" class="side-cb"> Идти в ногу со мной 2 минуты</label>
+            </div>
+            <div class="stage-cube" onclick="toggleStage(this)">
+                <div class="stage-header">5. Дорога к звёздам</div>
+                <div class="stage-details">
+                    <ul class="task-list">
+                        <li class="task-item visible-task"><label><input type="checkbox" class="main-task-cb boss-check"> Ревью дня: назвать любимые моменты прогулки</label></li>
+                        <li class="task-item hidden-task"><label><input type="checkbox" class="main-task-cb boss-check"> Планы: безумная идея для следующей встречи</label></li>
+                        <li class="task-item hidden-task"><label><input type="checkbox" class="main-task-cb boss-check"> Финальный босс: кинематографичное объятие</label></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="connector">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path d="M 69,0 C 69,50 50,50 50,100" />
+            </svg>
+        </div>
+
+        <div class="final-wrapper">
+            <div class="final-prize-box">
+                <div class="prize-content" id="prize-content">
+                    <div>🏆 Главный приз:</div>
+                    <div class="hidden-text" id="prize-text">???</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Открытие/закрытие карточек по клику на заголовок (без автозакрытия)
+        function toggleStage(element) {
+            // Если клик был внутри карточки, но не по самому заголовку - ничего не делаем
+            if(event.target.tagName === 'INPUT' || event.target.tagName === 'LABEL') return;
+            element.classList.toggle('open');
+        }
+
+        // Логика поэтапного открытия заданий
+        document.querySelectorAll('.stage-cube').forEach(cube => {
+            const tasks = cube.querySelectorAll('.task-item');
+            const checkboxes = cube.querySelectorAll('.main-task-cb');
+
+            checkboxes.forEach((cb, index) => {
+                cb.addEventListener('change', () => {
+                    if (cb.checked) {
+                        // Показываем следующее задание
+                        if (index + 1 < tasks.length) {
+                            tasks[index + 1].classList.remove('hidden-task');
+                            tasks[index + 1].classList.add('visible-task');
+                        }
+                    }
+                });
+            });
+        });
+
+        // Логика для фоновых заданий (зачеркивание и затухание текста)
+        document.querySelectorAll('.side-cb').forEach(cb => {
+            cb.addEventListener('change', (e) => {
+                const label = e.target.closest('label');
+                if(cb.checked) {
+                    label.style.textDecoration = "line-through";
+                    label.style.opacity = "0.4";
+                } else {
+                    label.style.textDecoration = "none";
+                    label.style.opacity = "1";
+                }
+            });
+        });
+
+        // Логика открытия финального приза
+        const bossCheckboxes = document.querySelectorAll('.boss-check');
+        const prizeContent = document.getElementById('prize-content');
+
+        bossCheckboxes.forEach(box => {
+            box.addEventListener('change', () => {
+                const allChecked = Array.from(bossCheckboxes).every(c => c.checked);
+                
+                if (allChecked) {
+                    prizeContent.innerHTML = `
+                        <div>🏆 Главный приз:</div>
+                        <div class="revealed-text">
+                            Вручение запечатанного конверта со стихотворением! ❤️
+                        </div>
+                    `;
+                    // Плавная прокрутка к призу
+                    setTimeout(() => {
+                        window.scrollTo({
+                            top: document.body.scrollHeight,
+                            behavior: 'smooth'
+                        });
+                    }, 400);
+                } else {
+                    prizeContent.innerHTML = `
+                        <div>🏆 Главный приз:</div>
+                        <div class="hidden-text">???</div>
+                    `;
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
